@@ -53,8 +53,8 @@ object Bit {
 
     /** Clean theme: black, gradient bubbles, mono details. */
     val clean: Boolean get() = palette.clean
-    val Gradient: Brush get() = Brush.linearGradient(listOf(Color(0xFFE2DAFB), Color(0xFFC3B8EC)))
-    val GradEnd = Color(0xFFC3B8EC)
+    val Gradient: Brush get() = Brush.linearGradient(listOf(Color(0xFF8A6CFF), Color(0xFF4F86FF)))
+    val GradEnd = Color(0xFF4F86FF)
     val Info = Color(0xFFCBC2EB)
     val ErrorContainer = Color(0xFF93000A)
 
@@ -216,7 +216,25 @@ object Themes {
         "lilac" -> LILAC
         "mint" -> MINT
         "bithome" -> BITHOME
-        "clean" -> CLEAN
+        "clean" -> {
+            // Flux: solid background and tiles tinted from the wallpaper (Monet), Flux accent kept.
+            try {
+                val d = androidx.compose.material3.dynamicDarkColorScheme(context)
+                CLEAN.copy(
+                    bg = d.surfaceContainer,
+                    surface = d.surfaceContainerHigh,
+                    surfaceHigh = d.surfaceContainerHighest,
+                    raised = d.surfaceContainerHighest,
+                    tile = d.surfaceContainerHigh,
+                    hairline = d.surfaceContainerHighest,
+                    outline = d.outlineVariant,
+                    outlineSoft = d.outlineVariant,
+                    textDim = d.onSurfaceVariant,
+                )
+            } catch (e: Exception) {
+                CLEAN
+            }
+        }
         "you" -> {
             // Android's own dark gray surfaces with the wallpaper accent, like Pixel settings.
             val d = androidx.compose.material3.dynamicDarkColorScheme(context)

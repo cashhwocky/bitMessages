@@ -172,7 +172,7 @@ fun ConversationListScreen(vm: AppViewModel) {
             if (query.isNotBlank()) {
                 searchResults(titleMatches, hits, query) { vm.setQuery(""); vm.openThread(it) }
             } else {
-                if (pinned.isNotEmpty()) {
+                if (pinned.isNotEmpty() && !Bit.clean) {
                     item(key = "pins") {
                         Box(
                             if (Bit.clean) Modifier.padding(start = 14.dp, end = 14.dp, top = 16.dp).clip(RoundedCornerShape(32.dp)).background(Bit.Surface.copy(alpha = 0.85f)).padding(bottom = 4.dp)
@@ -194,16 +194,17 @@ fun ConversationListScreen(vm: AppViewModel) {
                             Text("Tap + to start a chat.", color = Bit.TextDim, fontSize = 15.sp)
                         }
                     }
-                } else if (rest.isNotEmpty()) {
+                } else if (rest.isNotEmpty() || (Bit.clean && pinned.isNotEmpty())) {
+                    val cleanList = if (Bit.clean) pinned + rest else rest
                     if (Bit.clean) item(key = "rule") { Spacer(Modifier.height(16.dp)) }
                     else if (!expressive) item(key = "label") { SectionRule(if (pinned.isEmpty()) "CHATS" else "ALL CHATS") }
                     else item(key = "gap") { Spacer(Modifier.height(14.dp)) }
-                    itemsIndexed(rest, key = { _, it -> it.threadId }) { index, c ->
-                        val pink = (expressive || Bit.clean) && c.unread
+                    itemsIndexed(if (Bit.clean) cleanList else rest, key = { _, it -> it.threadId }) { index, c ->
+                        val pink = expressive && c.unread
                         val surface = when {
                             pink -> Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp).clip(CircleShape).background(Bit.Pink)
                             expressive -> homePanel(index == firstRead, index == rest.lastIndex)
-                            Bit.clean -> homePanel(index == firstRead, index == rest.lastIndex)
+                            Bit.clean -> Modifier.padding(horizontal = 16.dp).padding(bottom = 11.dp).clip(RoundedCornerShape(28.dp)).background(Bit.Surface)
                             else -> rowSurface(listStyle, index == 0, index == rest.lastIndex)
                         }
                         SwipeRow(
@@ -224,6 +225,7 @@ fun ConversationListScreen(vm: AppViewModel) {
                             Box(surface) {
                                 if (Bit.clean) CleanRow(
                                     c,
+                                    pinned = pinned.any { it.threadId == c.threadId },
                                     selectMode = sel.active,
                                     selected = c.threadId in sel,
                                     onClick = {
@@ -398,122 +400,83 @@ fun ConversationListScreen(vm: AppViewModel) {
 @Composable
 private fun CleanHeader(vm: AppViewModel, unread: Int, unreadChats: Int, pinnedCount: Int, onSelect: () -> Unit) {
     val view = LocalView.current
-    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 18.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom) {
-            Text(
-                buildAnnotatedString {
-                    pushStyle(SpanStyle(fontWeight = FontWeight.Light)); append("Mess"); pop()
-                    pushStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)); append("ages"); pop()
-                },
-                fontFamily = Body, fontSize = 40.sp, letterSpacing = (-1.4).sp, modifier = Modifier.weight(1f),
-            )
-            Box(Modifier.clip(CircleShape).background(Bit.SurfaceHigh)) { HeaderMenu(vm, onSelect, Color.Transparent) }
-            Spacer(Modifier.width(12.dp))
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 22.dp, end = 16.dp, top = 24.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(46.dp).squish {
+                Modifier.size(44.dp).squish {
                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     vm.searchOpen = true
-                }.clip(Shapes.Squircle).background(Bit.Accent),
+                },
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Search, "Search", tint = Bit.OnAccent, modifier = Modifier.size(21.dp)) }
+            ) { Icon(Icons.Rounded.Search, "Search", tint = Color(0xFFD8D8DE), modifier = Modifier.size(24.dp)) }
+            HeaderMenu(vm, onSelect, Color.Transparent)
         }
-        // Little widgets: unread and pinned, like the bitHome home screen.
-        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp).height(66.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(28.dp)).background(Bit.Accent).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(42.dp).clip(Shapes.Sunny).background(Bit.OnAccent), contentAlignment = Alignment.Center) {
-                    Text(if (unread > 99) "99+" else "$unread", color = Bit.Accent, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                }
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text("Unread", color = Bit.OnAccent, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text(if (unreadChats == 1) "1 chat" else "$unreadChats chats", color = Bit.OnAccent.copy(alpha = 0.7f), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                }
-            }
-            Row(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(28.dp, 28.dp, 28.dp, 12.dp)).background(Bit.Pink).padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(30.dp).clip(Shapes.Heart).background(Bit.PinkText))
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text("$pinnedCount pinned", color = Bit.PinkText, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text("hold to edit", color = Bit.PinkText.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                }
-            }
-        }
+        Spacer(Modifier.height(16.dp))
+        Text("Messages", fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, letterSpacing = (-1.5).sp)
+        Spacer(Modifier.height(5.dp))
+        val sub = buildList {
+            if (unread > 0) add(if (unread == 1) "1 unread" else "$unread unread")
+            if (pinnedCount > 0) add("$pinnedCount pinned")
+        }.joinToString(" \u00b7 ").ifEmpty { "All caught up" }
+        Text(sub, color = Bit.TextDim, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(18.dp))
     }
 }
 
-/** Clean pin: big round avatar; unread ones get a gradient ring and a peek of the last message above. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun CleanPin(c: Conversation, selectMode: Boolean, selected: Boolean, onOpen: (Conversation) -> Unit, onLong: (Conversation) -> Unit) {
-    Column(
-        Modifier
-            .clip(RoundedCornerShape(22.dp))
-            .combinedClickable(onClick = { onOpen(c) }, onLongClick = { onLong(c) })
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            val shape = pinShapes[Math.floorMod(c.threadId.toInt(), pinShapes.size)]
-            Avatar(c.recipients, 88.dp, shape = shape)
-            if (c.unread) Box(Modifier.align(Alignment.TopEnd).size(22.dp).clip(Shapes.Sunny).background(Color(0xFFF28FB5)))
-            if (c.unread && c.snippet.isNotBlank()) {
-                Box(Modifier.align(Alignment.TopCenter).offset(y = (-36).dp)) {
-                    Text(
-                        c.snippet, fontSize = 12.sp, color = Color(0xFFDDDDE2), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 112.dp).glass(RoundedCornerShape(13.dp)).padding(horizontal = 11.dp, vertical = 5.dp),
-                    )
-                }
-            }
-            if (selectMode) SelectDot(selected, Modifier.align(Alignment.BottomEnd))
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            c.recipients.singleOrNull()?.name?.substringBefore(' ') ?: c.title,
-            fontSize = 13.sp, fontWeight = if (c.unread) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (c.unread) Color.White else Bit.TextDim, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 100.dp),
-        )
-    }
+private val cleanPastels = listOf(
+    Color(0xFFCBC2EB) to Color(0xFF241C4A), Color(0xFFF6D3EA) to Color(0xFF4A1E3E), Color(0xFFC7E8DF) to Color(0xFF123D34),
+    Color(0xFFFFDDB8) to Color(0xFF4A2A08), Color(0xFFD6E3FF) to Color(0xFF0E2C5A), Color(0xFFE5DEFF) to Color(0xFF2B2060),
+)
+
+private fun cleanPastel(c: Conversation): Pair<Color, Color> {
+    val single = c.recipients.singleOrNull()
+    val seed = (single?.address ?: c.recipients.joinToString { it.address }).hashCode()
+    return cleanPastels[Math.floorMod(seed, cleanPastels.size)]
 }
 
-/** Clean row: plain list, inset hairline, mono time, gradient dot when unread. */
+/** Mix card: avatar, name + time, and the last message as a colored bubble preview. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CleanRow(c: Conversation, selectMode: Boolean, selected: Boolean, onClick: () -> Unit, onLong: () -> Unit) {
+private fun CleanRow(c: Conversation, pinned: Boolean = false, selectMode: Boolean, selected: Boolean, onClick: () -> Unit, onLong: () -> Unit) {
     val context = LocalContext.current
+    val pastel = cleanPastel(c)
     Row(
-        Modifier.fillMaxWidth().background(if (selected) Color.White.copy(alpha = 0.06f) else Color.Transparent)
-            .combinedClickable(onClick = onClick, onLongClick = onLong).padding(start = 8.dp).height(74.dp),
+        Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLong).padding(13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(14.dp), contentAlignment = Alignment.Center) {
-            if (c.unread) Box(Modifier.size(10.dp).clip(Shapes.Sunny).background(Color(0xFFF28FB5)))
-        }
-        Box(Modifier.padding(start = 2.dp, end = 12.dp)) {
-            Avatar(c.recipients, 50.dp, shape = if (c.unread) Shapes.Ripple7 else Shapes.Circle)
+        Box(Modifier.padding(end = 14.dp)) {
+            Avatar(c.recipients, 54.dp, shape = pinShapes[Math.floorMod(c.threadId.toInt(), pinShapes.size)])
             if (selectMode) SelectDot(selected, Modifier.align(Alignment.BottomEnd))
         }
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Column(Modifier.weight(1f).padding(end = 18.dp), verticalArrangement = Arrangement.Center) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        c.title, fontSize = 16.5.sp, fontWeight = if (c.unread) FontWeight.Bold else FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(shortTime(context, c.date), style = soft(13.5f, if (c.unread) Bit.Info else Bit.TextDim))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (pinned) {
+                    Icon(Icons.Rounded.PushPin, null, tint = Bit.TextDim, modifier = Modifier.size(13.dp).padding(end = 1.dp))
+                    Spacer(Modifier.width(5.dp))
                 }
                 Text(
-                    if (c.hasError) "Not sent" else c.snippet,
-                    color = if (c.hasError) Bit.Error else if (c.unread) Color(0xFFD6D6DC) else Bit.TextDim,
-                    fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
+                    c.title, fontSize = 17.sp, fontWeight = if (c.unread) FontWeight.ExtraBold else FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
+                Spacer(Modifier.width(8.dp))
+                Text(shortTime(context, c.date), style = soft(12.5f, if (c.unread) Bit.Info else Bit.TextDim))
+            }
+            Spacer(Modifier.height(7.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.weight(1f, fill = false).clip(RoundedCornerShape(16.dp, 16.dp, 16.dp, 5.dp))
+                        .background(if (c.hasError) Bit.Error.copy(alpha = 0.18f) else pastel.first).padding(horizontal = 13.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        if (c.hasError) "Not sent" else c.snippet.ifBlank { "Tap to open" },
+                        color = if (c.hasError) Bit.Error else pastel.second,
+                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (c.unread) {
+                    Spacer(Modifier.width(10.dp))
+                    Box(Modifier.size(9.dp).clip(CircleShape).background(Bit.Info))
+                }
             }
         }
     }

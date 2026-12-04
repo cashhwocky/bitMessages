@@ -615,8 +615,7 @@ private fun PinGrid(pins: List<Conversation>, sel: Selection<Long>, onOpen: (Con
             Row(Modifier.fillMaxWidth()) {
                 row.forEachIndexed { i, c ->
                     Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                        if (Bit.clean) CleanPin(c, sel.active, c.threadId in sel, onOpen, onLong)
-                        else if (Bit.expressive) HomePin(c, pinShapes[(r * 3 + i) % pinShapes.size], sel.active, c.threadId in sel, onOpen, onLong)
+                        if (Bit.expressive) HomePin(c, pinShapes[(r * 3 + i) % pinShapes.size], sel.active, c.threadId in sel, onOpen, onLong)
                         else Pin(c, sel.active, c.threadId in sel, onOpen, onLong)
                     }
                 }

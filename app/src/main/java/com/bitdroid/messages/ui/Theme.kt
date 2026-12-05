@@ -93,7 +93,7 @@ val Mono: FontFamily = variable(R.font.jetbrains_mono, 500, 700)
 /** Body text. */
 val Body: FontFamily = variable(R.font.inter, 300, 400, 500, 600, 700, 800)
 
-private fun scheme() = (if (Bit.hyper) lightColorScheme() else darkColorScheme()).copy(
+private fun scheme() = darkColorScheme().copy(
     primary = Bit.Accent,
     onPrimary = Bit.OnAccent,
     primaryContainer = Bit.Accent,
@@ -207,14 +207,14 @@ object Themes {
         light = Color(0xFFECE2FF), clean = true,
     )
 
-    /** HyperOS skin: light, airy, HyperOS blue. White cards, near-black text, soft gray received bubbles. */
+    /** HyperOS skin: dark, HyperOS blue. Near-black bg, dark-gray cards, white text, gray received bubbles. */
     val HYPER = Palette(
-        bg = Color(0xFFF4F4F6), accent = Color(0xFF0D84FF), onAccent = Color(0xFFFFFFFF),
-        surface = Color(0xFFFFFFFF), surfaceHigh = Color(0xFFFFFFFF), raised = Color(0xFFECEDF0),
-        outline = Color(0xFFD4D5DA), outlineSoft = Color(0xFFE2E3E8), hairline = Color(0xFFEAEAEE),
-        textDim = Color(0xFF86868C),
-        tile = Color(0xFFFFFFFF), pink = Color(0xFFEAEBEF), pinkText = Color(0xFF1C1C21), light = Color(0xFF0D84FF),
-        text = Color(0xFF14141A), error = Color(0xFFD03030), hyper = true,
+        bg = Color(0xFF0C0C0E), accent = Color(0xFF3C82F6), onAccent = Color(0xFFFFFFFF),
+        surface = Color(0xFF1A1A1D), surfaceHigh = Color(0xFF242428), raised = Color(0xFF2A2A2E),
+        outline = Color(0xFF3A3A40), outlineSoft = Color(0xFF2E2E33), hairline = Color(0xFF242428),
+        textDim = Color(0xFF9A9AA4),
+        tile = Color(0xFF1A1A1D), pink = Color(0xFF2A2A2E), pinkText = Color(0xFFF2F2F5), light = Color(0xFF3C82F6),
+        text = Color(0xFFF2F2F5), error = Color(0xFFFF6B6B), hyper = true,
     )
 
     /** Matches the bitDroid home screen: lavender on purple-gray tiles over a purple-to-teal glow. */
@@ -239,24 +239,19 @@ object Themes {
         "mint" -> MINT
         "bithome" -> BITHOME
         "hyper" -> {
-            // HyperOS: light Monet neutrals with the wallpaper accent, like MIUI/HyperOS surfaces.
+            // HyperOS dark: Monet-tinted dark neutrals, HyperOS blue accent kept.
             try {
-                val d = androidx.compose.material3.dynamicLightColorScheme(context)
+                val d = androidx.compose.material3.dynamicDarkColorScheme(context)
                 HYPER.copy(
                     bg = d.surfaceContainer,
-                    surface = d.surface,
-                    surfaceHigh = d.surfaceBright,
-                    raised = d.surfaceContainerHigh,
-                    tile = d.surface,
+                    surface = d.surfaceContainerHigh,
+                    surfaceHigh = d.surfaceContainerHighest,
+                    raised = d.surfaceContainerHighest,
+                    tile = d.surfaceContainerHigh,
                     hairline = d.surfaceContainerHighest,
                     outline = d.outlineVariant,
                     outlineSoft = d.outlineVariant,
-                    accent = d.primary,
-                    onAccent = d.onPrimary,
-                    light = d.primary,
-                    pink = d.surfaceContainerHigh,
-                    pinkText = d.onSurface,
-                    text = d.onSurface,
+                    pink = d.surfaceContainerHighest,
                     textDim = d.onSurfaceVariant,
                 )
             } catch (e: Exception) {

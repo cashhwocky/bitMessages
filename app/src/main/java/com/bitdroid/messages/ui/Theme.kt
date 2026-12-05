@@ -5,6 +5,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,9 +41,9 @@ object Bit {
     val Outline: Color get() = palette.outline
     val OutlineSoft: Color get() = palette.outlineSoft
     val Hairline: Color get() = palette.hairline
-    val Text = Color(0xFFFFFFFF)
+    val Text: Color get() = palette.text
     val TextDim: Color get() = palette.textDim
-    val Error = Color(0xFFFFB4AB)
+    val Error: Color get() = palette.error
 
     /** bitHome theme: tiles, pastel shapes and the wallpaper gradient instead of flat black. */
     val expressive: Boolean get() = palette.expressive
@@ -53,6 +54,13 @@ object Bit {
 
     /** Clean theme: black, gradient bubbles, mono details. */
     val clean: Boolean get() = palette.clean
+
+    /** HyperOS skin: light, airy, big MiSans-style title, 22dp bubbles, round FAB. */
+    val hyper: Boolean get() = palette.hyper
+
+    /** The modern card layout + floating tab bar, shared by Fruit (clean) and HyperOS (hyper). */
+    val fruit: Boolean get() = palette.clean || palette.hyper
+
     val Gradient: Brush get() = Brush.linearGradient(listOf(Color(0xFF8A6CFF), Color(0xFF4F86FF)))
     val GradEnd = Color(0xFF4F86FF)
     val Info = Color(0xFFCBC2EB)
@@ -85,7 +93,7 @@ val Mono: FontFamily = variable(R.font.jetbrains_mono, 500, 700)
 /** Body text. */
 val Body: FontFamily = variable(R.font.inter, 300, 400, 500, 600, 700, 800)
 
-private fun scheme() = darkColorScheme(
+private fun scheme() = (if (Bit.hyper) lightColorScheme() else darkColorScheme()).copy(
     primary = Bit.Accent,
     onPrimary = Bit.OnAccent,
     primaryContainer = Bit.Accent,
@@ -160,6 +168,9 @@ data class Palette(
     val pinkText: Color = accent,
     val light: Color = accent,
     val clean: Boolean = false,
+    val text: Color = Color(0xFFFFFFFF),
+    val error: Color = Color(0xFFFFB4AB),
+    val hyper: Boolean = false,
 )
 
 /** App themes: AMOLED black (default), two accent variants, and Material You gray. */
@@ -168,6 +179,7 @@ object Themes {
 
     val all = listOf(
         Choice("clean", "FRUIT"),
+        Choice("hyper", "HYPEROS"),
         Choice("bithome", "BITHOME"),
         Choice("amoled", "AMOLED"),
         Choice("lilac", "LILAC"),
@@ -195,6 +207,16 @@ object Themes {
         light = Color(0xFFECE2FF), clean = true,
     )
 
+    /** HyperOS skin: light, airy, HyperOS blue. White cards, near-black text, soft gray received bubbles. */
+    val HYPER = Palette(
+        bg = Color(0xFFF4F4F6), accent = Color(0xFF0D84FF), onAccent = Color(0xFFFFFFFF),
+        surface = Color(0xFFFFFFFF), surfaceHigh = Color(0xFFFFFFFF), raised = Color(0xFFECEDF0),
+        outline = Color(0xFFD4D5DA), outlineSoft = Color(0xFFE2E3E8), hairline = Color(0xFFEAEAEE),
+        textDim = Color(0xFF86868C),
+        tile = Color(0xFFFFFFFF), pink = Color(0xFFEAEBEF), pinkText = Color(0xFF1C1C21), light = Color(0xFF0D84FF),
+        text = Color(0xFF14141A), error = Color(0xFFD03030), hyper = true,
+    )
+
     /** Matches the bitDroid home screen: lavender on purple-gray tiles over a purple-to-teal glow. */
     val BITHOME = Palette(
         bg = Color(0xFF120F1C), accent = Color(0xFFCBC2EB), onAccent = Color(0xFF241C4A),
@@ -216,6 +238,31 @@ object Themes {
         "lilac" -> LILAC
         "mint" -> MINT
         "bithome" -> BITHOME
+        "hyper" -> {
+            // HyperOS: light Monet neutrals with the wallpaper accent, like MIUI/HyperOS surfaces.
+            try {
+                val d = androidx.compose.material3.dynamicLightColorScheme(context)
+                HYPER.copy(
+                    bg = d.surfaceContainer,
+                    surface = d.surface,
+                    surfaceHigh = d.surfaceBright,
+                    raised = d.surfaceContainerHigh,
+                    tile = d.surface,
+                    hairline = d.surfaceContainerHighest,
+                    outline = d.outlineVariant,
+                    outlineSoft = d.outlineVariant,
+                    accent = d.primary,
+                    onAccent = d.onPrimary,
+                    light = d.primary,
+                    pink = d.surfaceContainerHigh,
+                    pinkText = d.onSurface,
+                    text = d.onSurface,
+                    textDim = d.onSurfaceVariant,
+                )
+            } catch (e: Exception) {
+                HYPER
+            }
+        }
         "clean" -> {
             // Flux: solid background and tiles tinted from the wallpaper (Monet), Flux accent kept.
             try {

@@ -49,7 +49,7 @@ fun UpdateCard() {
         else -> "Check for updates" to { scope.launch { Updater.check(context) }; Unit }
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
-        Text("App updates", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text("App updates", color = Bit.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         Text(installed, color = Bit.TextDim, fontSize = 13.5.sp)
         Spacer(Modifier.height(6.dp))
         Text(status, color = if (state is Updater.State.Error) Bit.Error else Bit.TextDim, fontSize = 14.sp)

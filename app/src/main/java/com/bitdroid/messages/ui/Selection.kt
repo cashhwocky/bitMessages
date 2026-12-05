@@ -57,7 +57,7 @@ class Selection<T> {
     operator fun contains(item: T) = item in items
 }
 
-data class SelectAction(val label: String, val icon: ImageVector, val color: Color = Color.White, val onClick: () -> Unit)
+data class SelectAction(val label: String, val icon: ImageVector, val color: Color = Bit.Text, val onClick: () -> Unit)
 
 /** Replaces a screen's top bar while selecting: ✕, "N SELECTED", ALL / NONE, then actions. */
 @Composable
@@ -68,10 +68,10 @@ fun SelectBar(count: Int, allSelected: Boolean, onClose: () -> Unit, onAll: () -
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Close, "Cancel", tint = Color.White)
+            Icon(Icons.Rounded.Close, "Cancel", tint = Bit.Text)
         }
         Spacer(Modifier.width(6.dp))
-        Text("$count SELECTED", style = mono(12f, color = Color.White, spacing = 1.2f), modifier = Modifier.weight(1f))
+        Text("$count SELECTED", style = mono(12f, color = Bit.Text, spacing = 1.2f), modifier = Modifier.weight(1f))
         Box(
             Modifier.height(36.dp).clip(CircleShape).border(2.dp, Bit.OutlineSoft, CircleShape).clickable(onClick = onAll).padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center,

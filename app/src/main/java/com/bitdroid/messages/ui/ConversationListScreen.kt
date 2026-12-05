@@ -119,7 +119,7 @@ fun ConversationListScreen(vm: AppViewModel) {
     // bitHome: unread chats float to the top as their own pink pills.
     val rest = remember(pinOrder, conversations, expressive) {
         val r = conversations.filter { it.threadId !in pinOrder }
-        if (expressive || Bit.clean) r.filter { it.unread } + r.filterNot { it.unread } else r
+        if (expressive || Bit.fruit) r.filter { it.unread } + r.filterNot { it.unread } else r
     }
     val firstRead = rest.indexOfFirst { !it.unread }
     val unreadTotal = conversations.count { it.unread }
@@ -141,7 +141,7 @@ fun ConversationListScreen(vm: AppViewModel) {
     val haze = remember { dev.chrisbanes.haze.HazeState() }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.fillMaxSize().blur(blur).then(if (Bit.clean) Modifier.hazeSource(haze) else Modifier),
+            Modifier.fillMaxSize().blur(blur).then(if (Bit.fruit) Modifier.hazeSource(haze) else Modifier),
             contentPadding = PaddingValues(bottom = 130.dp),
         ) {
             item(key = "header") {
@@ -163,7 +163,8 @@ fun ConversationListScreen(vm: AppViewModel) {
                         ),
                     )
                 } else {
-                    if (Bit.clean) CleanHeader(vm, unreadTotal, conversations.count { it.unread }, pinned.size, onSelect = { sel.start() })
+                    if (Bit.hyper) HyperHeader(vm, unreadTotal, pinned.size, onSelect = { sel.start() })
+                    else if (Bit.clean) CleanHeader(vm, unreadTotal, conversations.count { it.unread }, pinned.size, onSelect = { sel.start() })
                     else if (Bit.expressive) HomeHeader(vm, unreadTotal, conversations.size, onSelect = { sel.start() })
                     else Header(vm, unreadTotal, conversations.size, onSelect = { sel.start() })
                 }
@@ -172,7 +173,7 @@ fun ConversationListScreen(vm: AppViewModel) {
             if (query.isNotBlank()) {
                 searchResults(titleMatches, hits, query) { vm.setQuery(""); vm.openThread(it) }
             } else {
-                if (pinned.isNotEmpty() && !Bit.clean) {
+                if (pinned.isNotEmpty() && !Bit.fruit) {
                     item(key = "pins") {
                         Box(
                             if (Bit.clean) Modifier.padding(start = 14.dp, end = 14.dp, top = 16.dp).clip(RoundedCornerShape(32.dp)).background(Bit.Surface.copy(alpha = 0.85f)).padding(bottom = 4.dp)
@@ -194,16 +195,18 @@ fun ConversationListScreen(vm: AppViewModel) {
                             Text("Tap + to start a chat.", color = Bit.TextDim, fontSize = 15.sp)
                         }
                     }
-                } else if (rest.isNotEmpty() || (Bit.clean && pinned.isNotEmpty())) {
-                    val cleanList = if (Bit.clean) pinned + rest else rest
-                    if (Bit.clean) item(key = "rule") { Spacer(Modifier.height(16.dp)) }
+                } else if (rest.isNotEmpty() || (Bit.fruit && pinned.isNotEmpty())) {
+                    val cleanList = if (Bit.fruit) pinned + rest else rest
+                    if (Bit.hyper) item(key = "rule") { Spacer(Modifier.height(4.dp)) }
+                    else if (Bit.clean) item(key = "rule") { Spacer(Modifier.height(16.dp)) }
                     else if (!expressive) item(key = "label") { SectionRule(if (pinned.isEmpty()) "CHATS" else "ALL CHATS") }
                     else item(key = "gap") { Spacer(Modifier.height(14.dp)) }
-                    itemsIndexed(if (Bit.clean) cleanList else rest, key = { _, it -> it.threadId }) { index, c ->
+                    itemsIndexed(if (Bit.fruit) cleanList else rest, key = { _, it -> it.threadId }) { index, c ->
                         val pink = expressive && c.unread
                         val surface = when {
                             pink -> Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp).clip(CircleShape).background(Bit.Pink)
                             expressive -> homePanel(index == firstRead, index == rest.lastIndex)
+                            Bit.hyper -> Modifier.padding(horizontal = 12.dp).padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(Bit.Surface)
                             Bit.clean -> Modifier.padding(horizontal = 16.dp).padding(bottom = 11.dp).clip(RoundedCornerShape(28.dp)).background(Bit.Surface)
                             else -> rowSurface(listStyle, index == 0, index == rest.lastIndex)
                         }
@@ -222,37 +225,21 @@ fun ConversationListScreen(vm: AppViewModel) {
                                 }
                             },
                         ) {
+                            val rowClick: () -> Unit = {
+                                if (sel.active) {
+                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    sel.toggle(c.threadId)
+                                } else {
+                                    vm.openThread(c.threadId)
+                                }
+                            }
+                            val rowLong: () -> Unit = { if (sel.active) sel.toggle(c.threadId) else openMenu(c) }
                             Box(surface) {
-                                if (Bit.clean) CleanRow(
-                                    c,
-                                    pinned = pinned.any { it.threadId == c.threadId },
-                                    selectMode = sel.active,
-                                    selected = c.threadId in sel,
-                                    onClick = {
-                                        if (sel.active) {
-                                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                            sel.toggle(c.threadId)
-                                        } else {
-                                            vm.openThread(c.threadId)
-                                        }
-                                    },
-                                    onLong = { if (sel.active) sel.toggle(c.threadId) else openMenu(c) },
-                                ) else
-                                ConversationRow(
-                                    c,
-                                    pink = pink,
-                                    selectMode = sel.active,
-                                    selected = c.threadId in sel,
-                                    onClick = {
-                                        if (sel.active) {
-                                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                            sel.toggle(c.threadId)
-                                        } else {
-                                            vm.openThread(c.threadId)
-                                        }
-                                    },
-                                    onLong = { if (sel.active) sel.toggle(c.threadId) else openMenu(c) },
-                                )
+                                when {
+                                    Bit.hyper -> HyperRow(c, pinned = pinned.any { it.threadId == c.threadId }, selectMode = sel.active, selected = c.threadId in sel, onClick = rowClick, onLong = rowLong)
+                                    Bit.clean -> CleanRow(c, pinned = pinned.any { it.threadId == c.threadId }, selectMode = sel.active, selected = c.threadId in sel, onClick = rowClick, onLong = rowLong)
+                                    else -> ConversationRow(c, pink = pink, selectMode = sel.active, selected = c.threadId in sel, onClick = rowClick, onLong = rowLong)
+                                }
                             }
                         }
                     }
@@ -263,11 +250,11 @@ fun ConversationListScreen(vm: AppViewModel) {
         // Fade + floating dock: search pill and new chat.
         val clean = Bit.clean
         val fadeTo = if (expressive) Color(0xFF0F1419) else Bit.Black
-        if (!clean) Box(
+        if (!Bit.fruit) Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(150.dp)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, fadeTo.copy(alpha = 0.7f), fadeTo.copy(alpha = 0.85f)))),
         )
-        if (!clean) Row(
+        if (!Bit.fruit) Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().imePadding().navigationBarsPadding()
                 .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -376,7 +363,7 @@ fun ConversationListScreen(vm: AppViewModel) {
                     sel.exit()
                 }) { Text("Delete", color = Bit.Error, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { confirmBulk = false }) { Text("Cancel", color = Color.White) } },
+            dismissButton = { TextButton(onClick = { confirmBulk = false }) { Text("Cancel", color = Bit.Text) } },
         )
     }
 
@@ -391,7 +378,7 @@ fun ConversationListScreen(vm: AppViewModel) {
                     Text("Delete", color = Bit.Error, fontWeight = FontWeight.Bold)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel", color = Color.White) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel", color = Bit.Text) } },
         )
     }
 }
@@ -476,6 +463,94 @@ private fun CleanRow(c: Conversation, pinned: Boolean = false, selectMode: Boole
                 if (c.unread) {
                     Spacer(Modifier.width(10.dp))
                     Box(Modifier.size(9.dp).clip(CircleShape).background(Bit.Info))
+                }
+            }
+        }
+    }
+}
+
+/** HyperOS header: a big bold title, a count subtitle and a full-width rounded search pill. */
+@Composable
+private fun HyperHeader(vm: AppViewModel, unread: Int, pinnedCount: Int, onSelect: () -> Unit) {
+    val view = LocalView.current
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Messages", fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 33.sp,
+                letterSpacing = (-0.5).sp, color = Bit.Text, modifier = Modifier.weight(1f),
+            )
+            Box(
+                Modifier.size(42.dp).squish {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    vm.searchOpen = true
+                },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.Search, "Search", tint = Bit.TextDim, modifier = Modifier.size(24.dp)) }
+            HeaderMenu(vm, onSelect, Color.Transparent)
+        }
+        val sub = buildList {
+            if (unread > 0) add(if (unread == 1) "1 unread" else "$unread unread")
+            if (pinnedCount > 0) add("$pinnedCount pinned")
+        }.joinToString(" · ").ifEmpty { "All caught up" }
+        Text(sub, color = Bit.TextDim, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 1.dp))
+        Spacer(Modifier.height(14.dp))
+        Row(
+            Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(Bit.Raised)
+                .clickable {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    vm.searchOpen = true
+                }
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Search, null, tint = Bit.TextDim, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Search messages", color = Bit.TextDim, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        }
+        Spacer(Modifier.height(4.dp))
+    }
+}
+
+/** HyperOS row: large round avatar, bold name, single-line snippet and an accent unread dot. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HyperRow(c: Conversation, pinned: Boolean = false, selectMode: Boolean, selected: Boolean, onClick: () -> Unit, onLong: () -> Unit) {
+    val context = LocalContext.current
+    Row(
+        Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLong).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.padding(end = 14.dp)) {
+            Avatar(c.recipients, 50.dp, shape = CircleShape)
+            if (selectMode) SelectDot(selected, Modifier.align(Alignment.BottomEnd))
+        }
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (pinned) {
+                    Icon(Icons.Rounded.PushPin, null, tint = Bit.TextDim, modifier = Modifier.size(13.dp))
+                    Spacer(Modifier.width(5.dp))
+                }
+                Text(
+                    c.title, fontSize = 16.sp, fontWeight = if (c.unread) FontWeight.Bold else FontWeight.SemiBold, color = Bit.Text,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    shortTime(context, c.date), fontSize = 12.sp,
+                    color = if (c.unread) Bit.Accent else Bit.TextDim, fontWeight = FontWeight.Medium,
+                )
+            }
+            Spacer(Modifier.height(3.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (c.hasError) "Not sent" else c.snippet.ifBlank { "Tap to open" },
+                    color = if (c.hasError) Bit.Error else Bit.TextDim,
+                    fontSize = 14.sp, fontWeight = if (c.unread) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                if (c.unread) {
+                    Spacer(Modifier.width(10.dp))
+                    Box(Modifier.size(9.dp).clip(CircleShape).background(Bit.Accent))
                 }
             }
         }
@@ -589,8 +664,8 @@ fun ToggleMark() {
 @Composable
 private fun MenuGlyph() {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.size(16.dp, 2.5.dp).clip(CircleShape).background(Color.White))
-        Box(Modifier.size(10.dp, 2.5.dp).clip(CircleShape).background(Color.White))
+        Box(Modifier.size(16.dp, 2.5.dp).clip(CircleShape).background(Bit.Text))
+        Box(Modifier.size(10.dp, 2.5.dp).clip(CircleShape).background(Bit.Text))
     }
 }
 
@@ -926,7 +1001,7 @@ private fun MenuRow(
     highlight: Boolean = false,
     trailing: String? = null,
     dim: Boolean = false,
-    color: Color = Color.White,
+    color: Color = Bit.Text,
     onClick: () -> Unit,
 ) {
     val bg = if (highlight) Bit.Accent.copy(alpha = if (dim) 0.4f else 1f) else Color.Transparent
@@ -947,7 +1022,7 @@ private fun MenuRow(
 fun SelectDot(selected: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier.size(24.dp).clip(CircleShape).background(Bit.Black).padding(2.dp).clip(CircleShape)
-            .then(if (selected) Modifier.background(Bit.Accent) else Modifier.border(2.dp, Color.White, CircleShape)),
+            .then(if (selected) Modifier.background(Bit.Accent) else Modifier.border(2.dp, Bit.Text, CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) Icon(Icons.Rounded.Done, null, tint = Bit.OnAccent, modifier = Modifier.size(14.dp))

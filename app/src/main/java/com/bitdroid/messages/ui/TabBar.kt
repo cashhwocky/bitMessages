@@ -133,7 +133,7 @@ fun GlassTabBar(
     val barShape = RoundedCornerShape(30.dp)
     val tonal = Modifier.clip(barShape).hazeEffect(haze) {
         blurRadius = 24.dp
-        tints = listOf(HazeTint(BarTint.copy(alpha = 0.82f)))
+        tints = listOf(HazeTint(Bit.SurfaceHigh.copy(alpha = 0.82f)))
         noiseFactor = 0f
     }
     Row(
@@ -164,7 +164,7 @@ fun GlassTabBar(
                             .width(with(density) { tabW.toDp() }).fillMaxHeight()
                             .graphicsLayer { val s2 = 1f + wave * 0.8f; scaleX = s2; scaleY = s2 }
                             .clip(WavyPill(wave, phase))
-                            .background(Lav),
+                            .background(Bit.Accent),
                     )
                     Row(
                         Modifier.fillMaxSize().pointerInput(tabs.size, tabW) {
@@ -199,11 +199,11 @@ fun GlassTabBar(
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(t.icon, t.label, tint = if (on) OnLav else Ink, modifier = Modifier.size(23.dp))
+                                Icon(t.icon, t.label, tint = if (on) Bit.OnAccent else Bit.Text, modifier = Modifier.size(23.dp))
                                 AnimatedVisibility(on, enter = expandHorizontally() + fadeIn(), exit = shrinkHorizontally() + fadeOut()) {
                                     Row {
                                         Spacer(Modifier.width(7.dp))
-                                        Text(t.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = OnLav, maxLines = 1)
+                                        Text(t.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Bit.OnAccent, maxLines = 1)
                                     }
                                 }
                             }
@@ -214,13 +214,13 @@ fun GlassTabBar(
         }
         Spacer(Modifier.width(10.dp))
         Box(
-            Modifier.size(68.dp).squish(onClick = { if (searching || onAction == null) onSearch() else onAction() }).clip(Shapes.Clover).background(Lav),
+            Modifier.size(68.dp).squish(onClick = { if (searching || onAction == null) onSearch() else onAction() }).clip(Shapes.Clover).background(Bit.Accent),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 if (searching) Icons.Rounded.Close else action?.icon ?: Icons.Rounded.Search,
                 if (searching) "Close search" else action?.label ?: "Search",
-                tint = OnLav, modifier = Modifier.size(26.dp),
+                tint = Bit.OnAccent, modifier = Modifier.size(26.dp),
             )
         }
     }

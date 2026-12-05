@@ -153,7 +153,7 @@ class MainActivity : ComponentActivity() {
                         }
                         // Fruit: floating glass tabs with a sliding lens, plus search.
                         val tabScreens = listOf(Screen.List, Screen.Blocked, Screen.Settings)
-                        if (Bit.clean && target in tabScreens) {
+                        if (Bit.fruit && target in tabScreens) {
                             val query by vm.query.collectAsStateWithLifecycle()
                             if (target != Screen.List && vm.searchOpen) vm.searchOpen = false
                             com.bitdroid.messages.ui.GlassTabBar(
@@ -184,10 +184,10 @@ class MainActivity : ComponentActivity() {
                                 val focus = remember { androidx.compose.ui.focus.FocusRequester() }
                                 androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
                                 androidx.compose.foundation.layout.Box {
-                                    if (query.isEmpty()) androidx.compose.material3.Text("Search messages", color = androidx.compose.ui.graphics.Color(0xFFD0D0D8), fontSize = 17.sp)
+                                    if (query.isEmpty()) androidx.compose.material3.Text("Search messages", color = Bit.TextDim, fontSize = 17.sp)
                                     androidx.compose.foundation.text.BasicTextField(
                                         query, vm::setQuery, singleLine = true,
-                                        textStyle = androidx.compose.ui.text.TextStyle(color = androidx.compose.ui.graphics.Color.White, fontSize = 17.sp),
+                                        textStyle = androidx.compose.ui.text.TextStyle(color = Bit.Text, fontSize = 17.sp),
                                         cursorBrush = androidx.compose.ui.graphics.SolidColor(Bit.Accent),
                                         modifier = Modifier.fillMaxWidth().focusRequester(focus),
                                     )

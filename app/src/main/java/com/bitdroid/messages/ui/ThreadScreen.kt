@@ -227,7 +227,30 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
                 },
                 SelectAction("Delete", Icons.Rounded.Delete, Bit.Error) { confirmMsgDelete = true },
             ),
-        ) else if (Bit.clean) Row(
+        ) else if (Bit.hyper) Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Bit.Text, modifier = Modifier.size(22.dp)) }
+            Avatar(state.recipients, 42.dp, shape = CircleShape)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Bit.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitle.isNotBlank()) Text(subtitle, color = Bit.TextDim, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (!isGroup && state.recipients.size == 1 && !Phone.isEmail(state.recipients[0].address)) {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).background(Bit.Accent).clickable {
+                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", state.recipients[0].address, null)))
+                    },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.Call, "Call", tint = Bit.OnAccent, modifier = Modifier.size(20.dp)) }
+            }
+            Box {
+                IconButton(onClick = { menu = true; vm.loadBlocked() }) { Icon(Icons.Rounded.MoreVert, "Menu", tint = Bit.Text, modifier = Modifier.size(22.dp)) }
+                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onDelete = { confirmDelete = true })
+            }
+        } else if (Bit.clean) Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -410,7 +433,7 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
                     msgSel.exit()
                 }) { Text("Delete", color = Bit.Error, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { confirmMsgDelete = false }) { Text("Cancel", color = Color.White) } },
+            dismissButton = { TextButton(onClick = { confirmMsgDelete = false }) { Text("Cancel", color = Bit.Text) } },
         )
     }
 
@@ -423,7 +446,7 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; vm.deleteThreads(listOf(threadId)) }) { Text("Delete", color = Bit.Error, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel", color = Color.White) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel", color = Bit.Text) } },
         )
     }
 }
@@ -541,6 +564,10 @@ private fun RunBlock(
                 modifier = Modifier.padding(start = 10.dp, bottom = 5.dp),
             )
         }
+        if (Bit.hyper) {
+            HyperRun(run, mine, failed, onImage, onRetry, onDownload, onCopy, onDelete, sel)
+            return@Column
+        }
         if (Bit.clean) {
             CleanRun(run, mine, failed, onImage, onRetry, onDownload, onCopy, onDelete, sel)
             return@Column
@@ -593,6 +620,74 @@ private fun RunBlock(
                 Spacer(Modifier.width(6.dp))
                 Text("NOT SENT · TAP TO RETRY", style = mono(10.5f, color = Bit.Error))
             }
+        }
+    }
+}
+
+/** HyperOS: one rounded bubble per run — 22dp corners, yours in the accent, theirs soft gray. */
+@Composable
+private fun HyperRun(
+    run: ChatItem.Run,
+    mine: Boolean,
+    failed: Boolean,
+    onImage: (Uri) -> Unit,
+    onRetry: (Message) -> Unit,
+    onDownload: (Message) -> Unit,
+    onCopy: (Message) -> Unit,
+    onDelete: (Message) -> Unit,
+    sel: Selection<String>,
+) {
+    val context = LocalContext.current
+    val shape = if (mine) RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp) else RoundedCornerShape(22.dp, 22.dp, 22.dp, 6.dp)
+    val fg = when {
+        failed -> Bit.Error
+        mine -> Bit.OnAccent
+        else -> Bit.Text
+    }
+    val bubbleBg = when {
+        failed -> Bit.Error.copy(alpha = 0.16f)
+        mine -> Bit.Accent
+        else -> Bit.Raised
+    }
+    val divider = if (mine && !failed) Bit.OnAccent.copy(alpha = 0.16f) else Bit.Hairline
+    Column(
+        Modifier.widthIn(max = 300.dp).clip(shape).background(bubbleBg)
+            .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
+            .width(IntrinsicSize.Max),
+    ) {
+        run.messages.forEachIndexed { i, m ->
+            if (i > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(divider))
+            Segment(m, fg, first = i == 0, onImage, onRetry, onDownload, onCopy, onDelete, sel)
+        }
+        val last = run.last
+        val status = when {
+            !mine -> null
+            failed -> null
+            last.status == MessageStatus.SENDING -> "Sending…"
+            last.status == MessageStatus.DELIVERED -> "Delivered"
+            else -> "Sent"
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 1.dp, bottom = 9.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            val tagColor = if (mine && !failed) Bit.OnAccent.copy(alpha = 0.75f) else Bit.TextDim
+            Text(shortClock(context, last.date), fontFamily = Body, fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = tagColor)
+            if (status != null) {
+                Spacer(Modifier.width(14.dp))
+                Text(status, fontFamily = Body, fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = tagColor)
+            }
+        }
+    }
+    if (failed) {
+        Row(
+            Modifier.padding(top = 6.dp).clip(CircleShape).clickable { run.messages.filter { it.status == MessageStatus.FAILED }.forEach(onRetry) }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Refresh, null, tint = Bit.Error, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Not sent · tap to retry", fontFamily = Body, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Bit.Error)
         }
     }
 }
@@ -877,7 +972,7 @@ private fun Composer(
                             if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         }
                         Box(
-                            Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(Bit.Black.copy(alpha = 0.8f))
+                            Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
                                 .clickable { images.remove(uri) },
                             contentAlignment = Alignment.Center,
                         ) { Icon(Icons.Rounded.Close, "Remove", tint = Color.White, modifier = Modifier.size(14.dp)) }
@@ -904,7 +999,7 @@ private fun Composer(
 
             Row(
                 Modifier.weight(1f).heightIn(min = if (cl) 50.dp else 58.dp).clip(RoundedCornerShape(if (cl) 25.dp else 29.dp))
-                    .then(if (cl) Modifier.glass(RoundedCornerShape(25.dp)) else if (ex) Modifier.background(Color(0xFF463E60)).border(2.5.dp, Bit.Accent.copy(alpha = 0.55f), RoundedCornerShape(29.dp)) else Modifier.border(2.5.dp, Color.White, RoundedCornerShape(29.dp)))
+                    .then(if (cl) Modifier.glass(RoundedCornerShape(25.dp)) else if (ex) Modifier.background(Color(0xFF463E60)).border(2.5.dp, Bit.Accent.copy(alpha = 0.55f), RoundedCornerShape(29.dp)) else if (Bit.hyper) Modifier.background(Bit.Raised) else Modifier.border(2.5.dp, Color.White, RoundedCornerShape(29.dp)))
                     .padding(start = if (cl) 16.dp else 18.dp, end = if (cl) 5.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -913,7 +1008,7 @@ private fun Composer(
                     BasicTextField(
                         value = text,
                         onValueChange = onText,
-                        textStyle = TextStyle(fontFamily = Body, color = Color.White, fontSize = 16.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
+                        textStyle = TextStyle(fontFamily = Body, color = Bit.Text, fontSize = 16.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
                         cursorBrush = SolidColor(Bit.Accent),
                         maxLines = 6,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

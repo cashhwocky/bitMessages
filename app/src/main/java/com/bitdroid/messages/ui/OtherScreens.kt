@@ -80,8 +80,8 @@ private fun TopBar(title: String, onBack: () -> Unit, action: @Composable () -> 
         Modifier.fillMaxWidth().statusBarsPadding().height(68.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White) }
-        Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White, modifier = Modifier.weight(1f).padding(start = 4.dp))
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Bit.Text) }
+        Text(title, style = MaterialTheme.typography.titleLarge, color = Bit.Text, modifier = Modifier.weight(1f).padding(start = 4.dp))
         action()
     }
 }
@@ -143,7 +143,7 @@ fun NewChatScreen(vm: AppViewModel) {
                 .padding(horizontal = 16.dp, vertical = 6.dp)
                 .clip(RoundedCornerShape(26.dp))
                 .background(Bit.Surface)
-                .border(2.5.dp, Color.White, RoundedCornerShape(26.dp))
+                .border(2.5.dp, Bit.Text, RoundedCornerShape(26.dp))
                 .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -177,7 +177,7 @@ fun NewChatScreen(vm: AppViewModel) {
                         value = input,
                         onValueChange = { input = it },
                         singleLine = true,
-                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium),
+                        textStyle = TextStyle(color = Bit.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium),
                         cursorBrush = SolidColor(Bit.Lilac),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = if (dialpad) KeyboardType.Phone else KeyboardType.Text,
@@ -191,7 +191,7 @@ fun NewChatScreen(vm: AppViewModel) {
                 }
             }
             IconButton(onClick = { dialpad = !dialpad }) {
-                Icon(if (dialpad) Icons.Rounded.Keyboard else Icons.Rounded.Dialpad, "Switch keyboard", tint = Color.White)
+                Icon(if (dialpad) Icons.Rounded.Keyboard else Icons.Rounded.Dialpad, "Switch keyboard", tint = Bit.Text)
             }
         }
 
@@ -206,7 +206,7 @@ fun NewChatScreen(vm: AppViewModel) {
                             Icon(Icons.Rounded.PersonAdd, null, tint = Bit.OnLilac)
                         }
                         Spacer(Modifier.width(14.dp))
-                        Text("Send to ${Phone.format(context, input)}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Send to ${Phone.format(context, input)}", color = Bit.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -219,7 +219,7 @@ fun NewChatScreen(vm: AppViewModel) {
                     Avatar(listOf(Contact(r.number, r.name, r.photo, null)), 48.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(r.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                        Text(r.name, color = Bit.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                         Text("${r.label} · ${Phone.format(context, r.number)}", color = Bit.TextDim, fontSize = 13.sp)
                     }
                 }
@@ -241,7 +241,7 @@ fun BlockedScreen(vm: AppViewModel) {
         TopBar("Blocked numbers", onBack = { vm.back() })
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(54.dp)
-                .clip(CircleShape).background(Bit.Surface).border(2.5.dp, Color.White, CircleShape)
+                .clip(CircleShape).background(Bit.Surface).border(2.5.dp, Bit.Text, CircleShape)
                 .padding(start = 18.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -249,7 +249,7 @@ fun BlockedScreen(vm: AppViewModel) {
                 if (input.isEmpty()) Text("Add a number", color = Bit.TextDim, fontSize = 16.sp)
                 BasicTextField(
                     value = input, onValueChange = { input = it }, singleLine = true,
-                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                    textStyle = TextStyle(color = Bit.Text, fontSize = 16.sp),
                     cursorBrush = SolidColor(Bit.Lilac),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth(),
@@ -277,7 +277,7 @@ fun BlockedScreen(vm: AppViewModel) {
                         Avatar(listOf(c), 44.dp)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(c.name ?: Phone.format(context, n), color = Color.White, fontSize = 16.sp)
+                            Text(c.name ?: Phone.format(context, n), color = Bit.Text, fontSize = 16.sp)
                             if (c.name != null) Text(Phone.format(context, n), color = Bit.TextDim, fontSize = 13.sp)
                         }
                         TextButton(onClick = { vm.unblock(n) }) { Text("Unblock", color = Bit.Lilac) }
@@ -339,7 +339,7 @@ fun SettingsScreen(vm: AppViewModel, onSetDefault: () -> Unit) {
             }
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
-                    Text("Chat list style", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Chat list style", color = Bit.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(Prefs.ListStyle.PANEL to "FROSTED PANEL", Prefs.ListStyle.CARDS to "GLASS CARDS").forEach { (opt, label) ->
@@ -353,7 +353,7 @@ fun SettingsScreen(vm: AppViewModel, onSetDefault: () -> Unit) {
                                     }
                                     .padding(horizontal = 16.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(label, style = mono(11.5f, color = if (on) Bit.OnAccent else Color.White, spacing = 0.8f)) }
+                            ) { Text(label, style = mono(11.5f, color = if (on) Bit.OnAccent else Bit.Text, spacing = 0.8f)) }
                         }
                     }
                 }
@@ -397,7 +397,7 @@ private fun ToggleRow(title: String, subtitle: String, value: Boolean, onChange:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = Bit.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
             Text(subtitle, color = Bit.TextDim, fontSize = 14.sp)
         }
         Spacer(Modifier.width(12.dp))
@@ -418,7 +418,7 @@ private fun ToggleRow(title: String, subtitle: String, value: Boolean, onChange:
 @Composable
 private fun SwipeChoice(title: String, value: Prefs.Swipe, onChange: (Prefs.Swipe) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
-        Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, color = Bit.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(Prefs.Swipe.NONE to "OFF", Prefs.Swipe.READ to "MARK READ", Prefs.Swipe.DELETE to "DELETE").forEach { (opt, label) ->
@@ -429,7 +429,7 @@ private fun SwipeChoice(title: String, value: Prefs.Swipe, onChange: (Prefs.Swip
                         .clickable { onChange(opt) }
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(label, style = mono(11.5f, color = if (on) Bit.OnAccent else Color.White, spacing = 0.8f)) }
+                ) { Text(label, style = mono(11.5f, color = if (on) Bit.OnAccent else Bit.Text, spacing = 0.8f)) }
             }
         }
     }
@@ -438,7 +438,7 @@ private fun SwipeChoice(title: String, value: Prefs.Swipe, onChange: (Prefs.Swip
 @Composable
 private fun SettingRow(title: String, subtitle: String, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp)) {
-        Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Text(title, color = Bit.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
         Text(subtitle, color = Bit.TextDim, fontSize = 14.sp)
     }
 }
@@ -464,7 +464,7 @@ fun SetupScreen(onSetDefault: () -> Unit, blocked: Boolean = false) {
             Icon(Icons.AutoMirrored.Rounded.Chat, null, tint = Bit.OnLilac, modifier = Modifier.size(56.dp))
         }
         Spacer(Modifier.height(32.dp))
-        Text("bitMessages", style = MaterialTheme.typography.displaySmall, color = Color.White)
+        Text("bitMessages", style = MaterialTheme.typography.displaySmall, color = Bit.Text)
         Spacer(Modifier.height(12.dp))
         Text(
             "Set bitMessages as your default SMS app to read your texts and send and receive SMS and MMS.",
@@ -490,11 +490,11 @@ fun SetupScreen(onSetDefault: () -> Unit, blocked: Boolean = false) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "If Android said the app was denied access, apps installed from an APK file need one extra step:\n\n1. Open App info below\n2. Tap ⋮ in the top corner → Allow restricted settings\n3. Come back and tap Set as default",
-                    color = Color.White, fontSize = 14.5.sp, lineHeight = 21.sp,
+                    color = Bit.Text, fontSize = 14.5.sp, lineHeight = 21.sp,
                 )
                 Spacer(Modifier.height(14.dp))
                 Box(
-                    Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).border(2.5.dp, Color.White, CircleShape)
+                    Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).border(2.5.dp, Bit.Text, CircleShape)
                         .clickable {
                             context.startActivity(
                                 android.content.Intent(

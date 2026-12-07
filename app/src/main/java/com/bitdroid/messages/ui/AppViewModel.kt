@@ -61,6 +61,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Fruit: message search is open in the floating tab bar. */
     var searchOpen by androidx.compose.runtime.mutableStateOf(false)
+    var nothingUnread by androidx.compose.runtime.mutableStateOf(false)
     val current: Screen get() = stack.last()
 
     private val _isDefault = MutableStateFlow(checkDefault())

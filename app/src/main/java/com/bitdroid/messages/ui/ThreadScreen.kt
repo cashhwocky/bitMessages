@@ -227,8 +227,9 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
                 },
                 SelectAction("Delete", Icons.Rounded.Delete, Bit.Error) { confirmMsgDelete = true },
             ),
-        ) else if (Bit.hyper) Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+        ) else if (Bit.hyper || Bit.nothing) Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
+                .then(if (Bit.nothing) Modifier.padding(8.dp).clip(RoundedCornerShape(28.dp)).background(Bit.Surface).padding(vertical = 8.dp) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Bit.Text, modifier = Modifier.size(22.dp)) }
@@ -506,7 +507,7 @@ private fun DayRule(label: String) {
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).height(1.dp).background(Bit.Hairline))
-        Text(label.uppercase(), style = mono(11f, spacing = 1.2f), modifier = Modifier.padding(horizontal = 10.dp))
+        Text(if (Bit.nothing) label else label.uppercase(), style = mono(11f, spacing = 1.2f), modifier = Modifier.padding(horizontal = 10.dp))
         Box(Modifier.weight(1f).height(1.dp).background(Bit.Hairline))
     }
 }
@@ -559,7 +560,7 @@ private fun RunBlock(
     ) {
         if (isGroup && sender != null) {
             Text(
-                (sender.name ?: Phone.format(context, sender.address)).uppercase(),
+                (sender.name ?: Phone.format(context, sender.address)).let { if (Bit.nothing) it else it.uppercase() },
                 style = mono(10.5f, spacing = 1f),
                 modifier = Modifier.padding(start = 10.dp, bottom = 5.dp),
             )
@@ -568,7 +569,7 @@ private fun RunBlock(
             HyperRun(run, mine, failed, onImage, onRetry, onDownload, onCopy, onDelete, sel)
             return@Column
         }
-        if (Bit.clean) {
+        if (Bit.clean || Bit.nothing) {
             CleanRun(run, mine, failed, onImage, onRetry, onDownload, onCopy, onDelete, sel)
             return@Column
         }
@@ -725,7 +726,7 @@ private fun CleanRun(
                 ) {
                     Segment(m, if (mine && !bad) Bit.OnAccent else Color.White, first = true, onImage, onRetry, onDownload, onCopy, onDelete, sel)
                 }
-                if (last && !bad) {
+                if (last && !bad && !Bit.nothing) {
                     Box(
                         Modifier.align(if (mine) Alignment.BottomEnd else Alignment.BottomStart)
                             .offset(x = if (mine) 9.dp else (-9).dp, y = 3.dp)
@@ -982,11 +983,11 @@ private fun Composer(
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val ex = Bit.expressive
-            val cl = Bit.clean
+            val cl = Bit.clean || Bit.nothing
             Box(
                 Modifier.padding(bottom = if (cl) 4.dp else 3.dp).size(if (cl) 44.dp else 52.dp)
                     .then(
-                        if (cl) Modifier.squish(onClick = onAttach).clip(Shapes.Gem).background(Bit.SurfaceHigh)
+                        if (cl) Modifier.squish(onClick = onAttach).clip(if (Bit.nothing) CircleShape else Shapes.Gem).background(Bit.SurfaceHigh)
                         else if (ex) Modifier.clip(Shapes.Gem).background(Bit.Tile) else Modifier.clip(CircleShape).border(2.dp, Bit.OutlineSoft, CircleShape),
                     )
                     .then(if (cl) Modifier else Modifier.clickable(onClick = onAttach)),
@@ -999,7 +1000,7 @@ private fun Composer(
 
             Row(
                 Modifier.weight(1f).heightIn(min = if (cl) 50.dp else 58.dp).clip(RoundedCornerShape(if (cl) 25.dp else 29.dp))
-                    .then(if (cl) Modifier.glass(RoundedCornerShape(25.dp)) else if (ex) Modifier.background(Color(0xFF463E60)).border(2.5.dp, Bit.Accent.copy(alpha = 0.55f), RoundedCornerShape(29.dp)) else if (Bit.hyper) Modifier.background(Bit.Raised) else Modifier.border(2.5.dp, Color.White, RoundedCornerShape(29.dp)))
+                    .then(if (Bit.nothing) Modifier.background(Bit.Surface).border(1.dp, Bit.Outline, RoundedCornerShape(25.dp)) else if (cl) Modifier.glass(RoundedCornerShape(25.dp)) else if (ex) Modifier.background(Color(0xFF463E60)).border(2.5.dp, Bit.Accent.copy(alpha = 0.55f), RoundedCornerShape(29.dp)) else if (Bit.hyper) Modifier.background(Bit.Raised) else Modifier.border(2.5.dp, Color.White, RoundedCornerShape(29.dp)))
                     .padding(start = if (cl) 16.dp else 18.dp, end = if (cl) 5.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1024,7 +1025,7 @@ private fun Composer(
                 if (counter != null) Text(counter, style = mono(10.5f, FontWeight.Medium), modifier = Modifier.padding(horizontal = 4.dp))
                 if (cl) {
                     Box(
-                        Modifier.padding(start = 4.dp).size(44.dp).scale(sendScale).squish(enabled = canSend, onClick = onSend).clip(Shapes.Clover)
+                        Modifier.padding(start = 4.dp).size(44.dp).scale(sendScale).squish(enabled = canSend, onClick = onSend).clip(if (Bit.nothing) CircleShape else Shapes.Clover)
                             .then(if (canSend) Modifier.background(Bit.Accent) else Modifier.background(Color.White.copy(alpha = 0.1f))),
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Rounded.ArrowUpward, "Send", tint = if (canSend) Bit.OnAccent else Bit.TextDim, modifier = Modifier.size(20.dp)) }

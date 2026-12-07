@@ -60,6 +60,7 @@ object Bit {
 
     /** The modern card layout + floating tab bar, shared by Fruit (clean) and HyperOS (hyper). */
     val fruit: Boolean get() = palette.clean || palette.hyper
+    val nothing: Boolean get() = palette == Themes.NOTHING
 
     val Gradient: Brush get() = Brush.linearGradient(listOf(Color(0xFF8A6CFF), Color(0xFF4F86FF)))
     val GradEnd = Color(0xFF4F86FF)
@@ -178,13 +179,14 @@ object Themes {
     data class Choice(val key: String, val label: String)
 
     val all = listOf(
-        Choice("clean", "FRUIT"),
-        Choice("hyper", "HYPEROS"),
-        Choice("bithome", "BITHOME"),
+        Choice("nothing", "Nothing OS"),
+        Choice("clean", "Fruit"),
+        Choice("hyper", "HyperOS"),
+        Choice("bithome", "bitHome"),
         Choice("amoled", "AMOLED"),
-        Choice("lilac", "LILAC"),
-        Choice("mint", "MINT"),
-        Choice("you", "MATERIAL YOU"),
+        Choice("lilac", "Lilac"),
+        Choice("mint", "Mint"),
+        Choice("you", "Material You"),
     )
 
     private fun black(accent: Long, onAccent: Long) = Palette(
@@ -194,6 +196,13 @@ object Themes {
         textDim = Color(0xFFA9A6B4),
     )
 
+    val NOTHING = Palette(
+        bg = Color.Black, accent = Color(0xFFF1F1EE), onAccent = Color.Black,
+        surface = Color(0xFF1C1C1C), surfaceHigh = Color(0xFF252525), raised = Color(0xFF202020),
+        outline = Color(0xFF383838), outlineSoft = Color(0xFF303030), hairline = Color(0xFF0B0B0B),
+        textDim = Color(0xFFA0A0A0), tile = Color(0xFF202020), pink = Color(0xFF252525),
+        pinkText = Color(0xFFFF474F), light = Color(0xFFF1F1EE), error = Color(0xFFFF474F),
+    )
     val AMOLED = black(0xFFA8C7FA, 0xFF062E6F)
     private val LILAC = black(0xFFEADDFF, 0xFF21005D)
     private val MINT = black(0xFFA6F2C9, 0xFF00391F)
@@ -235,6 +244,7 @@ object Themes {
     }
 
     fun palette(context: android.content.Context, key: String): Palette = when (key) {
+        "nothing" -> NOTHING
         "lilac" -> LILAC
         "mint" -> MINT
         "bithome" -> BITHOME

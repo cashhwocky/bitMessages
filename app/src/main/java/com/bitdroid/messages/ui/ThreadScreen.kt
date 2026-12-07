@@ -65,6 +65,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -169,6 +170,7 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
     val listState = rememberLazyListState()
     var viewer by remember { mutableStateOf<Uri?>(null) }
     var menu by remember { mutableStateOf(false) }
+    var showHub by remember(threadId) { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val msgSel = remember(threadId) { Selection<String>() }
     var confirmMsgDelete by remember { mutableStateOf(false) }
@@ -219,6 +221,11 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
                 if (msgSel.items.size == state.messages.size) msgSel.setAll(emptyList()) else msgSel.setAll(state.messages.map { it.key })
             },
             actions = listOf(
+                SelectAction("Save", androidx.compose.material.icons.Icons.Rounded.Star) {
+                    ChatBookmarks.save(context, state.messages.filter { it.key in msgSel })
+                    Toast.makeText(context, "Saved to Chat hub", Toast.LENGTH_SHORT).show()
+                    msgSel.exit()
+                },
                 SelectAction("Copy", Icons.Rounded.ContentCopy) {
                     val text = state.messages.filter { it.key in msgSel && it.body.isNotBlank() }.joinToString("\n") { it.body }
                     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("messages", text))
@@ -248,7 +255,7 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
             }
             Box {
                 IconButton(onClick = { menu = true; vm.loadBlocked() }) { Icon(Icons.Rounded.MoreVert, "Menu", tint = Bit.Text, modifier = Modifier.size(22.dp)) }
-                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onDelete = { confirmDelete = true })
+                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onHub = { showHub = true }, onDelete = { confirmDelete = true })
             }
         } else if (Bit.clean) Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
@@ -272,7 +279,7 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
                         )
                     }
                 }
-                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onDelete = { confirmDelete = true })
+                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onHub = { showHub = true }, onDelete = { confirmDelete = true })
             }
             if (!isGroup && state.recipients.size == 1 && !Phone.isEmail(state.recipients[0].address)) {
                 Spacer(Modifier.width(10.dp))
@@ -306,7 +313,7 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
                     }
                     Icon(Icons.Rounded.MoreVert, "Menu", tint = Bit.TextDim, modifier = Modifier.size(20.dp))
                 }
-                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onDelete = { confirmDelete = true })
+                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onHub = { showHub = true }, onDelete = { confirmDelete = true })
             }
             if (!isGroup && state.recipients.size == 1 && !Phone.isEmail(state.recipients[0].address)) {
                 Spacer(Modifier.width(8.dp))
@@ -341,7 +348,7 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
             }
             Box {
                 OutlinedCircle(onClick = { menu = true; vm.loadBlocked() }) { Icon(Icons.Rounded.MoreVert, "Menu", tint = Color.White, modifier = Modifier.size(20.dp)) }
-                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onDelete = { confirmDelete = true })
+                ThreadMenu(menu, { menu = false }, pinned, blocked, isGroup, state.recipients, threadId, vm, onHub = { showHub = true }, onDelete = { confirmDelete = true })
             }
         }
         if (!Bit.expressive && !Bit.clean) Box(Modifier.fillMaxWidth().height(1.dp).background(Bit.Hairline))
@@ -409,6 +416,19 @@ fun ThreadScreen(vm: AppViewModel, threadId: Long) {
         }
     }
 
+    if (showHub && state.threadId == threadId) {
+        ChatHub(
+            title = title,
+            messages = state.messages,
+            onDismiss = { showHub = false },
+            onJump = { message ->
+                val index = items.indexOfFirst { it is ChatItem.Run && it.messages.any { m -> m.key == message.key } }
+                showHub = false
+                if (index >= 0) scope.launch { listState.scrollToItem(index) }
+            },
+        )
+    }
+
     viewer?.let { uri ->
         Dialog(onDismissRequest = { viewer = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             val img = rememberImage(uri, 2400)
@@ -461,10 +481,12 @@ private fun ThreadMenu(
     recipients: List<Contact>,
     threadId: Long,
     vm: AppViewModel,
+    onHub: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val context = LocalContext.current
     DropdownMenu(open, onDismiss, containerColor = Bit.SurfaceHigh) {
+        DropdownMenuItem(text = { Text("Chat hub · search & saved") }, onClick = { onDismiss(); onHub() })
         DropdownMenuItem(text = { Text(if (pinned) "Unpin" else "Pin") }, onClick = {
             onDismiss()
             if (!vm.togglePin(threadId)) Toast.makeText(context, "You can pin up to 6 chats", Toast.LENGTH_SHORT).show()

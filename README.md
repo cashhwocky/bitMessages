@@ -16,6 +16,8 @@ everything goes through the phone's own Telephony stack.
 - Direct Boot aware: texts that reach the app before the first unlock are kept in device-protected storage, notified, and imported after unlock
 - Dual SIM / eSIM: pick the SIM per conversation from the composer
 
+- Chat hub: search inside a conversation, filter saved messages, media and links, and jump to results. Long-press messages to save them locally without copying their contents.
+
 ## Install
 
 Grab `bitMessages-x.y.z-release.apk` from [Releases](../../releases), install it, open it, and tap **Set as default**.

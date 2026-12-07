@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, feature/nothing-redesign]
+    branches: [main, feature/nothing-redesign, experimental/pixel-rcs]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:

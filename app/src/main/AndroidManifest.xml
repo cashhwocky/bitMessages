@@ -22,6 +22,14 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Optional privileges for an explicitly authorized ROM integration. -->
+    <uses-permission android:name="android.permission.BIND_IMS_SERVICE" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.PERFORM_IMS_SINGLE_REGISTRATION" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="com.gsma.services.permission.RCS" />
+    <queries>
+        <package android:name="com.shannon.rcsservice" />
+    </queries>
+
     <application
         android:name=".BitMessagesApp"
         android:allowBackup="false"

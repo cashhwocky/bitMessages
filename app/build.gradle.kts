@@ -18,8 +18,8 @@ android {
         applicationId = "com.bitdroid.messages"
         minSdk = 31
         targetSdk = 35
-        versionCode = 33
-        versionName = "0.7.0"
+        versionCode = 35
+        versionName = "0.9.0"
     }
 
     signingConfigs {

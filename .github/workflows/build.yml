@@ -54,9 +54,9 @@ jobs:
           ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
 
       - name: Check tag matches versionName
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' || (github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Release bitMessages v0.9.0')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' || (github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Release bitMessages v0.9.1')
         env:
-          TAG: ${{ inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.9.0') || github.ref_name }}
+          TAG: ${{ inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.9.1') || github.ref_name }}
         run: |
           want="${TAG#v}"
           ls app/build/outputs/apk/release/ | grep -q "bitMessages-${want}-release.apk" || {
@@ -81,12 +81,15 @@ jobs:
           path: out/*.apk
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' || (github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Release bitMessages v0.9.0')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' || (github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Release bitMessages v0.9.1')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.9.0') || github.ref_name }}
+          tag_name: ${{ inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.9.1') || github.ref_name }}
           target_commitish: ${{ github.sha }}
           files: |
             out/*-release.apk
             out/update.json
+          prerelease: false
+          draft: false
+          make_latest: true
           generate_release_notes: true

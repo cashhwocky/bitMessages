@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.Notifications
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
@@ -95,8 +96,16 @@ class MainActivity : ComponentActivity() {
             BitTheme {
                 val isDefault by vm.isDefault.collectAsStateWithLifecycle()
                 val monet by vm.monet.collectAsStateWithLifecycle()
-                Box(Modifier.fillMaxSize().backdrop().monetGlow(monet && !Bit.expressive)) {
-                    if (!isDefault) {
+                val introPrefs = com.bitdroid.messages.data.Prefs.get(this@MainActivity)
+                var intro by remember { mutableStateOf(intent?.action == Intent.ACTION_MAIN && !introPrefs.getBoolean("nothing_intro_seen_v1", false)) }
+                Box(Modifier.fillMaxSize().backdrop().monetGlow(monet && !Bit.expressive && !Bit.nothing)) {
+                    if (intro) {
+                        com.bitdroid.messages.ui.NothingIntro(onFinish = { useStyle ->
+                            if (useStyle) com.bitdroid.messages.ui.Themes.set(this@MainActivity, "nothing")
+                            introPrefs.edit().putBoolean("nothing_intro_seen_v1", true).apply()
+                            intro = false
+                        })
+                    } else if (!isDefault) {
                         SetupScreen(onSetDefault = ::requestRole, blocked = roleRefused.value)
                     } else {
                         // Predictive back: the screen shrinks and follows your thumb; let go to go back.
@@ -153,7 +162,28 @@ class MainActivity : ComponentActivity() {
                         }
                         // Fruit: floating glass tabs with a sliding lens, plus search.
                         val tabScreens = listOf(Screen.List, Screen.Blocked, Screen.Settings)
-                        if (Bit.fruit && target in tabScreens) {
+                        if (Bit.nothing && target == Screen.List) {
+                            val query by vm.query.collectAsStateWithLifecycle()
+                            com.bitdroid.messages.ui.NothingDock(
+                                selected = if (vm.nothingUnread) 1 else 0,
+                                labels = listOf("Inbox", "Unread"),
+                                icons = listOf(androidx.compose.material.icons.Icons.Rounded.ChatBubble, androidx.compose.material.icons.Icons.Rounded.Notifications),
+                                actionIcon = androidx.compose.material.icons.Icons.Rounded.Edit,
+                                actionLabel = "New message",
+                                onAction = { vm.push(Screen.NewChat) },
+                                onSelect = { i -> vm.nothingUnread = i == 1; vm.searchOpen = false; vm.setQuery("") },
+                                searching = vm.searchOpen,
+                                onSearch = { vm.nothingUnread = false; vm.searchOpen = !vm.searchOpen; vm.setQuery("") },
+                                modifier = Modifier.align(Alignment.BottomCenter),
+                            ) {
+                                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                                androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+                                androidx.compose.foundation.text.BasicTextField(query, vm::setQuery, singleLine = true,
+                                    textStyle = androidx.compose.ui.text.TextStyle(color = Bit.Text, fontSize = 16.sp),
+                                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Bit.Text),
+                                    modifier = Modifier.fillMaxWidth().focusRequester(focus))
+                            }
+                        } else if (Bit.fruit && target in tabScreens) {
                             val query by vm.query.collectAsStateWithLifecycle()
                             if (target != Screen.List && vm.searchOpen) vm.searchOpen = false
                             com.bitdroid.messages.ui.GlassTabBar(

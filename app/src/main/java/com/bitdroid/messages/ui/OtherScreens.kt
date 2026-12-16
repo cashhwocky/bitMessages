@@ -464,7 +464,7 @@ fun SetupScreen(onSetDefault: () -> Unit, blocked: Boolean = false) {
             Icon(Icons.AutoMirrored.Rounded.Chat, null, tint = Bit.OnLilac, modifier = Modifier.size(56.dp))
         }
         Spacer(Modifier.height(32.dp))
-        Text("bitMessages", style = MaterialTheme.typography.displaySmall, color = Bit.Text)
+        Text("bitMessages", fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = 36.sp, color = Bit.Text)
         Spacer(Modifier.height(12.dp))
         Text(
             "Set bitMessages as your default SMS app to read your texts and send and receive SMS and MMS.",
@@ -486,7 +486,7 @@ fun SetupScreen(onSetDefault: () -> Unit, blocked: Boolean = false) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).border(2.dp, Bit.Outline, RoundedCornerShape(24.dp)).padding(20.dp),
             ) {
-                Text("DIDN'T WORK?", style = mono(11.5f, color = Bit.Accent, spacing = 1.4f))
+                Text("Didn't work?", fontFamily = Body, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Bit.Accent)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "If Android said the app was denied access, apps installed from an APK file need one extra step:\n\n1. Open App info below\n2. Tap ⋮ in the top corner → Allow restricted settings\n3. Come back and tap Set as default",

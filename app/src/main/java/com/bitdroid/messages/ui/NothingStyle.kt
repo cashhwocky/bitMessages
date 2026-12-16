@@ -122,37 +122,37 @@ fun NothingDock(selected: Int, labels: List<String>, icons: List<ImageVector>, a
 fun NothingIntro(onFinish: (Boolean) -> Unit) {
     var page by remember { mutableStateOf(0) }
     val title = listOf("A place for conversations", "Your favorite people", "Make it yours")
-    val body = listOf("A quiet interface for the messages you use every day.", "Keep up to six conversations close at hand.", "Try the Nothing-inspired style or keep your current appearance. Change styles any time in Settings.")
-    Column(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().navigationBarsPadding().padding(24.dp),
+    val body = listOf("A quiet interface for the messages you use every day.", "Keep up to six conversations close at hand.", "bitHome is the default style. You can change your appearance any time in Settings.")
+    Column(Modifier.fillMaxSize().background(Bit.Black).statusBarsPadding().navigationBarsPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Color(0xFF1C1C1C)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Column(Modifier.fillMaxWidth().height(204.dp).clip(RoundedCornerShape(24.dp)).background(Color.Black),
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Bit.Surface).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().height(204.dp).clip(RoundedCornerShape(24.dp)).background(Bit.Black),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 if (page == 1) {
                     repeat(2) { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        repeat(3) { col -> Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF333333)), contentAlignment = Alignment.Center) {
-                            Text(listOf("J","M","S","T","A","C")[row*3+col], color = Color.White, fontSize = 20.sp)
+                        repeat(3) { col -> Box(Modifier.size(48.dp).clip(CircleShape).background(Bit.Raised), contentAlignment = Alignment.Center) {
+                            Text(listOf("J","M","S","T","A","C")[row*3+col], color = Bit.Text, fontSize = 20.sp)
                         } }
                     }; Spacer(Modifier.height(12.dp)) }
                 } else {
-                    NothingTitle("Messages", Modifier.padding(horizontal = 18.dp).fillMaxWidth(), 42.dp)
+                    Text("Messages", modifier = Modifier.padding(horizontal = 18.dp).fillMaxWidth(), fontFamily = Body, fontSize = 32.sp, fontWeight = FontWeight.SemiBold, color = Bit.Text)
                     Spacer(Modifier.height(24.dp))
-                    Box(Modifier.width(128.dp).height(48.dp).clip(CircleShape).background(Color(0xFF262626)), contentAlignment = Alignment.Center) { Text(if (page == 0) "Inbox" else "Settings", color = Color.White) }
+                    Box(Modifier.width(128.dp).height(48.dp).clip(CircleShape).background(Bit.SurfaceHigh), contentAlignment = Alignment.Center) { Text(if (page == 0) "Inbox" else "Settings", color = Bit.Text) }
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Text(title[page], fontSize = 22.sp, fontFamily = Body, color = Color.White, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+            Text(title[page], fontSize = 22.sp, fontFamily = Body, color = Bit.Text, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
-            Text(body[page], fontSize = 15.sp, color = Color(0xFFAAAAAA), textAlign = TextAlign.Center)
+            Text(body[page], fontSize = 15.sp, color = Bit.TextDim, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
         }
         Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { repeat(3) { Box(Modifier.size(6.dp).clip(CircleShape).background(if (it == page) Color.White else Color.DarkGray)) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { repeat(3) { Box(Modifier.size(6.dp).clip(CircleShape).background(if (it == page) Bit.Text else Bit.Outline)) } }
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (page > 0) TextButton(onClick = { page-- }) { Text("Back", color = Color.White) }
-            Button(onClick = { if (page < 2) page++ else onFinish(true) }) { Text(if (page == 2) "Try Nothing style" else "Continue") }
+            if (page > 0) TextButton(onClick = { page-- }) { Text("Back", color = Bit.Text) }
+            Button(onClick = { if (page < 2) page++ else onFinish(false) }) { Text(if (page == 2) "Get started" else "Continue", fontFamily = Body, color = Bit.OnAccent) }
         }
-        TextButton(onClick = { onFinish(false) }) { Text("Keep current style", color = Color(0xFFAAAAAA)) }
+        if (page < 2) TextButton(onClick = { onFinish(false) }) { Text("Skip introduction", color = Bit.TextDim) }
     }
 }

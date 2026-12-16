@@ -24,7 +24,7 @@ import com.bitdroid.messages.R
 
 object Bit {
     /** Current theme colors; a snapshot state, so changing it recolors the whole app live. */
-    var palette by mutableStateOf(Themes.CLEAN)
+    var palette by mutableStateOf(Themes.BITHOME)
 
     /** Loads the saved theme (Material You colors come from the wallpaper). */
     fun apply(context: android.content.Context) {
@@ -174,15 +174,15 @@ data class Palette(
     val hyper: Boolean = false,
 )
 
-/** App themes: AMOLED black (default), two accent variants, and Material You gray. */
+/** App themes: bitHome by default, with alternative styles available. */
 object Themes {
     data class Choice(val key: String, val label: String)
 
     val all = listOf(
+        Choice("bithome", "bitHome"),
         Choice("nothing", "Nothing OS"),
         Choice("clean", "Fruit"),
         Choice("hyper", "HyperOS"),
-        Choice("bithome", "bitHome"),
         Choice("amoled", "AMOLED"),
         Choice("lilac", "Lilac"),
         Choice("mint", "Mint"),
@@ -236,7 +236,7 @@ object Themes {
     )
 
     fun current(context: android.content.Context): String =
-        com.bitdroid.messages.data.Prefs.get(context).getString("app_theme", "clean") ?: "clean"
+        com.bitdroid.messages.data.Prefs.get(context).getString("app_theme", "bithome") ?: "bithome"
 
     fun set(context: android.content.Context, key: String) {
         com.bitdroid.messages.data.Prefs.get(context).edit().putString("app_theme", key).apply()
